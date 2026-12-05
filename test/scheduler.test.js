@@ -183,3 +183,28 @@ test("configurable group interval coalesces targets and zero retains write pacin
   await s.tick();
   assert.equal(calls.length, 4);
 });
+
+test("verified show zones can start 250 ms apart without an individual write", async () => {
+  const writes = [];
+  let time = 0;
+  const s = new Scheduler({
+    write: async (path) => writes.push(path),
+    lights: () =>
+      new Map(["a", "b", "c", "d"].map((id) => [id, { id, color: {} }])),
+    groups: () => [
+      { id: "A", members: ["a", "b"], showZone: true },
+      { id: "B", members: ["c", "d"], showZone: true }
+    ],
+    now: () => time,
+    groupIntervalMs: 1000
+  });
+  for (const id of ["a", "b"]) s.set(id, red);
+  for (const id of ["c", "d"]) s.set(id, blue);
+  await s.tick();
+  time = 249;
+  await s.tick();
+  assert.deepEqual(writes, ["grouped_light/A"]);
+  time = 250;
+  await s.tick();
+  assert.deepEqual(writes, ["grouped_light/A", "grouped_light/B"]);
+});

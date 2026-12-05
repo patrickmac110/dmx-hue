@@ -1,3 +1,4 @@
+import { showZones } from "./lib/show-zones.js";
 import { ChristmasFX } from "./lib/christmas-fx.js";
 import minimist from "minimist";
 import { HueEvents } from "./lib/events.js";
@@ -62,6 +63,7 @@ export class DmxHue {
     this.artnet = null;
     this.latestFrame = null;
     this.christmas = new ChristmasFX();
+    this.activeShowZones = [];
     this.startedAt = Date.now();
   }
   async run() {
@@ -108,7 +110,10 @@ export class DmxHue {
       write: (path, body) => this.hue.write(path, body),
       lights: () => this.hue.lights(),
       connectivity: () => this.hue.connectivity(),
-      groups: () => this.hue.groups(c.groups),
+      groups: () =>
+        this.activeShowZones.length
+          ? this.activeShowZones
+          : this.hue.groups(c.groups),
       refreshMs: c.refreshMs,
       groupIntervalMs: c.groupIntervalMs ?? 1000,
       onError: (e) => this.logError(e)
@@ -177,14 +182,45 @@ export class DmxHue {
         `Status page: http://${a["dashboard-host"] || "127.0.0.1"}:${a["dashboard-port"]}`
       );
   }
+  resolveShowZones(look) {
+    const { fixtures } = this.config;
+    const { resources } = this.hue;
+    if (
+      this.zoneCache?.resources !== resources ||
+      this.zoneCache?.fixtures !== fixtures
+    )
+      this.zoneCache = { resources, fixtures, byLook: new Map() };
+    if (!this.zoneCache.byLook.has(look))
+      this.zoneCache.byLook.set(
+        look,
+        showZones(this.hue.groups(null), fixtures, look)
+      );
+    return this.zoneCache.byLook.get(look);
+  }
   accept(frame) {
     this.latestFrame = frame;
+    const data = frame.dmx;
+    const { address, fixtures, white, transition } = this.config;
+    const patchEnd =
+      address -
+      1 +
+      Number(transition === "channel") +
+      fixtures.length * (white ? 5 : 3);
+    const look =
+      data.length >= 203 && patchEnd <= 200
+        ? { 48: "Jingle", 80: "Candy", 112: "Dawn" }[data[200]]
+        : undefined;
+    this.activeShowZones =
+      this.config.mode === "standard" && this.config.universe === 2 && look
+        ? this.resolveShowZones(look)
+        : [];
     this.christmas.frame(
       frame.dmx,
       this.config,
       decodeFrame(frame.dmx, this.config),
       (id, target) => this.scheduler.set(id, target),
-      Date.now()
+      Date.now(),
+      this.activeShowZones.length > 0
     );
     this.stream?.setTargets(this.scheduler.entries);
   }
@@ -320,6 +356,7 @@ export class DmxHue {
       })),
       updates: this.scheduler?.status(),
       christmas: this.christmas?.input ?? null,
+      christmasZones: this.activeShowZones.map((g) => g.name),
       eventsConnected: this.events?.connected || false,
       entertainment: this.stream?.status() || { state: "disabled" },
       lastError: this.lastError
