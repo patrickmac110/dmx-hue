@@ -91,3 +91,67 @@ test("show selector replaces tungsten, Dawn advances then holds, normal cues and
   assert.equal(send(48, 100100, { ...white, on: false }).on, false);
   assert.deepEqual(send(0, 100200), white);
 });
+test("house master scales effects, white and blackout while legacy projects pass through", () => {
+  const f = Buffer.alloc(205),
+    fx = new ChristmasFX(() => 0),
+    values = new Map();
+  const set = (k, v) => values.set(k, v);
+  const send = (t) =>
+    fx.frame(
+      f,
+      cfg,
+      [
+        ["d", base],
+        ["x", { ...base, mirek: 410 }]
+      ],
+      set,
+      t
+    );
+  send(0);
+  assert.deepEqual(values.get("d"), base);
+  f.set([32, 255, 255, 128, 173], 200);
+  send(2);
+  send(4301);
+  fx.tick(4302, set);
+  assert.deepEqual(values.get("d").rgb, [190, 204, 255]);
+  assert.ok(values.get("d").brightness <= (100 * 128) / 255);
+  assert.equal(values.get("x").brightness, base.brightness * (128 / 255));
+  assert.equal(values.get("x").mirek, 410);
+  f[203] = 0;
+  send(4310);
+  assert.equal(values.get("d").on, false);
+  f[200] = 0;
+  send(5000);
+  assert.equal(values.get("x").on, false);
+  f[203] = 255;
+  send(5100);
+  assert.deepEqual(values.get("d"), base);
+});
+test("moving candy and jingle change at most two ceiling fixtures per step", async () => {
+  const { showTarget } = await import("../lib/show-looks.js");
+  for (const look of ["Jingle", "Candy"]) {
+    let changes = 0;
+    for (const col of "BCDEFGHI")
+      for (const row of "1234") {
+        const at = (t) =>
+          showTarget(look, col + "0" + row, base, t, true, 1).rgb;
+        if (String(at(0)) !== String(at(look === "Candy" ? 1600 : 600)))
+          changes++;
+      }
+    assert.equal(changes, 2);
+  }
+});
+test("Jingle uses only red and green and reverses every stripe", async () => {
+  const { showTarget } = await import("../lib/show-looks.js");
+  for (const col of "BCDEFGHI")
+    for (const row of "1234") {
+      const colors = Array.from({ length: 33 }, (_, i) =>
+        String(
+          showTarget("Jingle", col + "0" + row, base, i * 600, true, 1).rgb
+        )
+      );
+      assert.deepEqual(new Set(colors), new Set(["5,114,22", "154,3,8"]));
+      assert.notEqual(colors[0], colors[16]);
+      assert.equal(colors[0], colors[32]);
+    }
+});
