@@ -59,3 +59,35 @@ test("candle skips offline fixture; signal loss returns to base; overlapping pat
   fx.frame(f, { ...cfg, address: 201 }, [["d", base]], set, 8500);
   assert.equal(fx.mode, 0);
 });
+test("show selector replaces tungsten, Dawn advances then holds, normal cues and blackout regain control", () => {
+  const fx = new ChristmasFX(),
+    seen = new Map(),
+    set = (k, v) => seen.set(k, v),
+    f = Buffer.alloc(204),
+    white = { ...base, rgb: [0, 0, 0], mirek: 460, brightness: 100 };
+  const send = (sel, time, src = white) => {
+    f[200] = sel;
+    fx.frame(
+      f,
+      cfg,
+      [
+        ["d", src],
+        ["x", white]
+      ],
+      set,
+      time
+    );
+    return seen.get("d");
+  };
+  for (const sel of [16, 32, 48, 80, 96, 112, 144]) {
+    const got = send(sel, 0);
+    assert.ok(got.rgb.some((n) => n > 0));
+    assert.equal(got.mirek, undefined);
+    assert.deepEqual(seen.get("x"), white);
+  }
+  const start = send(112, 1000);
+  assert.notDeepEqual(send(112, 9000).rgb, start.rgb);
+  assert.deepEqual(send(112, 50000), send(112, 100000));
+  assert.equal(send(48, 100100, { ...white, on: false }).on, false);
+  assert.deepEqual(send(0, 100200), white);
+});

@@ -319,6 +319,7 @@ export class DmxHue {
           )?.status || "unknown"
       })),
       updates: this.scheduler?.status(),
+      christmas: this.christmas?.input ?? null,
       eventsConnected: this.events?.connected || false,
       entertainment: this.stream?.status() || { state: "disabled" },
       lastError: this.lastError

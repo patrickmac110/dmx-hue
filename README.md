@@ -167,3 +167,10 @@ for the scene to settle, the Pi adds at most one accent or restoration per
 320–800 ms and keeps at most three active. Actual output follows the normal
 scheduler. It restores the base if DMX disappears for 3.5 s. Wired wash runs
 are played by Luminair, not by the Pi.
+
+The v4 Christmas project can also select a complete ceiling look on 201:
+16 Ember, 32 Aurora, 48 Jingle, 80 Candy, 96 Stars, 112 Dawn, 144 Hold.
+Zero returns ordinary control to Luminair. In these presets the Pi supplies
+the palette and levels for B01–I04; off fixtures remain off. Depth controls
+the candle/star accents, not the preset's base brightness. Dawn changes every
+eight seconds, then holds gold. /status includes the received controls.
