@@ -157,6 +157,7 @@ configured. Keep unused cross lights outside the downlight zone. No dashboard ac
 is needed; power the light on and allow the bridge to reestablish its Zigbee link.
 
 ### Christmas show (optional, Standard mode)
+
 In raw universe 2 the Christmas project reserves addresses 201–203: effect
 (0 off, 64 candle, 128 stars), depth (0 off), and speed (0 slow, 255 fast).
 The receiver ignores these controls if the fixture patch overlaps them. It
