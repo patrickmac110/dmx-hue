@@ -135,8 +135,7 @@ test("moving candy and jingle change at most two ceiling fixtures per step", asy
       for (const row of "1234") {
         const at = (t) =>
           showTarget(look, col + "0" + row, base, t, true, 1).rgb;
-        if (String(at(0)) !== String(at(look === "Candy" ? 1600 : 600)))
-          changes++;
+        if (String(at(0)) !== String(at(600))) changes++;
       }
     assert.equal(changes, 2);
   }
@@ -154,4 +153,23 @@ test("Jingle uses only red and green and reverses every stripe", async () => {
       assert.notEqual(colors[0], colors[16]);
       assert.equal(colors[0], colors[32]);
     }
+});
+
+test("unmodified Recovery tiles move without depth, speed or house link", () => {
+  for (const selector of [48, 80]) {
+    const fx = new ChristmasFX(),
+      data = Buffer.alloc(512),
+      states = [];
+    data[200] = selector;
+    for (const now of [0, 1200]) {
+      fx.frame(
+        data,
+        cfg,
+        [["d", base]],
+        (_, target) => states.push(target.rgb),
+        now
+      );
+    }
+    assert.notDeepEqual(states[0], states[1]);
+  }
 });

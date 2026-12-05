@@ -179,8 +179,8 @@ The v5 project adds House Dim (universe 2, channel 204). It multiplies the
 final Hue intensity after presets and accents; the stage washes are separate.
 House Link on 205 must stay at raw 173. This marker distinguishes a deliberate
 master blackout from the unused zero channels in earlier projects. The supplied
-cues exclude House Dim from recall. In Jingle and Candy, nonzero Depth enables
-motion and Speed controls its pace. Jingle trades red and green between adjacent
-columns, two fixtures at a time. Candy moves a pink accent diagonally. Dawn
+cues exclude House Dim from recall. Jingle and Candy move on selection even in the Recovery project. Speed
+controls their pace; zero selects the slowest speed. Jingle trades red and green between adjacent
+columns, two fixtures at a time. Candy swaps red and cream in diagonal order. Dawn
 ends at about 53% before the house master is applied. Aurora keeps its violet and teal ceiling bands and pale stars, with a gentle
 row-by-row drift. Its stage washes recall the White Christmas colors.
