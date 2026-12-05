@@ -209,35 +209,44 @@ test("verified show zones can start 250 ms apart without an individual write", a
   assert.deepEqual(writes, ["grouped_light/A", "grouped_light/B"]);
 });
 
-test("Jingle starts red first on both phases and queues green at the next write", async () => {
-  const writes = [];
-  let time = 0;
-  const s = new Scheduler({
-    write: async (path) => writes.push(path),
-    lights: () =>
-      new Map(["a", "b", "c", "d"].map((id) => [id, { id, color: {} }])),
-    groups: () => [
-      { id: "A", members: ["a", "b"], showZone: true, stripeLook: "Jingle" },
-      { id: "B", members: ["c", "d"], showZone: true, stripeLook: "Jingle" }
-    ],
-    now: () => time
-  });
-  const green = { ...red, rgb: [0, 255, 0] };
-  for (const [at, a, b] of [
-    [0, red, green],
-    [5600, green, red]
-  ]) {
-    for (const id of ["a", "b"]) s.set(id, a);
-    for (const id of ["c", "d"]) s.set(id, b);
-    time = at;
-    await s.tick();
-    time += 120;
-    await s.tick();
-  }
-  assert.deepEqual(writes, [
-    "grouped_light/A",
-    "grouped_light/B",
-    "grouped_light/B",
-    "grouped_light/A"
-  ]);
-});
+for (const [look, rgb] of [
+  ["Jingle", [5, 114, 22]],
+  ["Candy", [142, 102, 74]]
+]) {
+  test(
+    look + " starts red first on both phases and queues the other zone next",
+    async () => {
+      const writes = [];
+      let time = 0;
+      const s = new Scheduler({
+        write: async (path) => writes.push(path),
+        lights: () =>
+          new Map(["a", "b", "c", "d"].map((id) => [id, { id, color: {} }])),
+        groups: () => [
+          { id: "A", members: ["a", "b"], showZone: true, stripeLook: look },
+          { id: "B", members: ["c", "d"], showZone: true, stripeLook: look }
+        ],
+        now: () => time
+      });
+      const redStripe = { ...red, rgb: [151, 5, 13] };
+      const other = { ...red, rgb };
+      for (const [at, a, b] of [
+        [0, redStripe, other],
+        [5600, other, redStripe]
+      ]) {
+        for (const id of ["a", "b"]) s.set(id, a);
+        for (const id of ["c", "d"]) s.set(id, b);
+        time = at;
+        await s.tick();
+        time += 120;
+        await s.tick();
+      }
+      assert.deepEqual(writes, [
+        "grouped_light/A",
+        "grouped_light/B",
+        "grouped_light/B",
+        "grouped_light/A"
+      ]);
+    }
+  );
+}
