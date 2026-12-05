@@ -1,3 +1,4 @@
+import { ChristmasFX } from "./lib/christmas-fx.js";
 import minimist from "minimist";
 import { HueEvents } from "./lib/events.js";
 import { Hue } from "./lib/hue.js";
@@ -60,6 +61,7 @@ export class DmxHue {
     this.lastError = null;
     this.artnet = null;
     this.latestFrame = null;
+    this.christmas = new ChristmasFX();
     this.startedAt = Date.now();
   }
   async run() {
@@ -177,8 +179,13 @@ export class DmxHue {
   }
   accept(frame) {
     this.latestFrame = frame;
-    for (const [id, target] of decodeFrame(frame.dmx, this.config))
-      this.scheduler.set(id, target);
+    this.christmas.frame(
+      frame.dmx,
+      this.config,
+      decodeFrame(frame.dmx, this.config),
+      (id, target) => this.scheduler.set(id, target),
+      Date.now()
+    );
     this.stream?.setTargets(this.scheduler.entries);
   }
   async tick() {
@@ -264,6 +271,14 @@ export class DmxHue {
       for (const [id, light] of this.hue.lights())
         if (light.mode === "streaming") excluded.add(id);
       this.scheduler.excluded = excluded;
+      this.christmas.tick(
+        now,
+        (id, target) => this.scheduler.set(id, target),
+        (id) =>
+          !excluded.has(id) &&
+          !this.scheduler.isOffline(id) &&
+          this.hue.lights().has(id)
+      );
       await this.scheduler.tick();
     } finally {
       this.tickBusy = false;

@@ -155,3 +155,14 @@ The temporary `id: null, disabledId: ...` troubleshooting markers are restored a
 saved on connection automatically. Other empty slots and legacy exclusions stay as
 configured. Keep unused cross lights outside the downlight zone. No dashboard action
 is needed; power the light on and allow the bridge to reestablish its Zigbee link.
+
+### Christmas show (optional, Standard mode)
+In raw universe 2 the Christmas project reserves addresses 201–203: effect
+(0 off, 64 candle, 128 stars), depth (0 off), and speed (0 slow, 255 fast).
+The receiver ignores these controls if the fixture patch overlaps them. It
+animates only fixtures named B01 through I04 (columns B–I, rows 01–04).
+The incoming RGB/white cue is always the base look. After an initial 4.3 s
+for the scene to settle, the Pi adds at most one accent or restoration per
+320–800 ms and keeps at most three active. Actual output follows the normal
+scheduler. It restores the base if DMX disappears for 3.5 s. Wired wash runs
+are played by Luminair, not by the Pi.
