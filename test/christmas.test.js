@@ -187,9 +187,20 @@ test("Dawn speed endpoints and native fades reach gold in the requested time", a
   for (const ms of [5000, 120000]) {
     const at = (progress) =>
       showTarget("Dawn", "B01", base, progress, false, 0, true, ms);
-    assert.notDeepEqual(at(0.844).rgb, [226, 154, 70]);
-    const final = at(0.84501);
+    assert.notDeepEqual(at(0.849).rgb, [226, 154, 70]);
+    const final = at(0.85001);
     assert.deepEqual(final.rgb, [226, 154, 70]);
-    assert.equal(final.duration, ms * 0.155);
+    assert.equal(final.duration, ms * 0.15);
   }
+});
+
+test("Dawn opens with midnight blue at the back and violet toward the stage", async () => {
+  const { showTarget } = await import("../lib/show-looks.js");
+  const at = (row, progress) =>
+    showTarget("Dawn", "B0" + row, base, progress, false, 0, true, 5000);
+  assert.deepEqual(at(1, 0).rgb, [4, 7, 25]);
+  assert.deepEqual(at(4, 0).rgb, [39, 8, 64]);
+  assert.ok(at(1, 0).brightness < at(4, 0).brightness);
+  assert.deepEqual(at(1, 0.04).rgb, at(1, 0).rgb);
+  assert.notDeepEqual(at(4, 0.04).rgb, at(4, 0).rgb);
 });
