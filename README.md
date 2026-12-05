@@ -172,8 +172,8 @@ The v4 Christmas project can also select a complete ceiling look on 201:
 16 Ember, 32 Aurora, 48 Jingle, 80 Candy, 96 Stars, 112 Dawn, 144 Hold.
 Zero returns ordinary control to Luminair. In these presets the Pi supplies
 the palette and levels for B01–I04; off fixtures remain off. Depth controls
-the candle/star accents, not the preset's base brightness. Dawn changes every
-eight seconds, then holds gold. /status includes the received controls.
+the candle/star accents, not the preset's base brightness. Dawn holds its opening look at zero FX Speed. At 1% it takes two minutes to
+reach gold; at 100% it takes five seconds, then holds gold. /status includes the received controls.
 
 The v5 project adds House Dim (universe 2, channel 204). It multiplies the
 final Hue intensity after presets and accents; the stage washes are separate.

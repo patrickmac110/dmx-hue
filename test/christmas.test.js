@@ -86,8 +86,12 @@ test("show selector replaces tungsten, Dawn advances then holds, normal cues and
     assert.deepEqual(seen.get("x"), white);
   }
   const start = send(112, 1000);
-  assert.notDeepEqual(send(112, 9000).rgb, start.rgb);
-  assert.deepEqual(send(112, 50000), send(112, 100000));
+  assert.deepEqual(send(112, 9000), start);
+  f[202] = 255;
+  assert.deepEqual(send(112, 9500), start);
+  assert.notDeepEqual(send(112, 10500).rgb, start.rgb);
+  send(112, 12500);
+  assert.deepEqual(send(112, 14500), send(112, 16500));
   assert.equal(send(48, 100100, { ...white, on: false }).on, false);
   assert.deepEqual(send(0, 100200), white);
 });
@@ -171,5 +175,21 @@ test("unmodified Recovery tiles move without depth, speed or house link", () => 
       );
     }
     assert.notDeepEqual(states[0], states[1]);
+  }
+});
+
+test("Dawn speed endpoints and native fades reach gold in the requested time", async () => {
+  const { dawnDuration, showTarget } = await import("../lib/show-looks.js");
+  assert.equal(dawnDuration(0), 0);
+  assert.equal(dawnDuration(2), 120000);
+  assert.equal(dawnDuration(3), 120000);
+  assert.equal(dawnDuration(255), 5000);
+  for (const ms of [5000, 120000]) {
+    const at = (progress) =>
+      showTarget("Dawn", "B01", base, progress, false, 0, true, ms);
+    assert.notDeepEqual(at(0.844).rgb, [226, 154, 70]);
+    const final = at(0.84501);
+    assert.deepEqual(final.rgb, [226, 154, 70]);
+    assert.equal(final.duration, ms * 0.155);
   }
 });
